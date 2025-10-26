@@ -1,6 +1,6 @@
-# whimsy ✨
+# whiff ✨
 
-A minimal yet elegant and hackable start page for your browser, designed on a whim.
+A minimal yet elegant and hackable start page for your browser, designed on a whiff of inspiration from the leading romanian arch user.
 
 ## preview
 
