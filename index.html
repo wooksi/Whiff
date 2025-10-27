@@ -1,81 +1,68 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Whimsy</title>
-    <link rel="stylesheet" type="text/css" href="css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>whiff</title>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 
 <body>
-    <div class="container">
-        <!-- Left Container: Displays the gif -->
-        <div class="left-container">
-            <div class="gif">
-                <img src="assets/ganyu.gif" width="360px" alt="Ganyu GIF" />
-            </div>
-        </div>
-
-        <!-- Right Container: Includes greeting, clock, and bookmarks -->
-        <div class="right-container">
-            <!-- Greeting Section -->
-            <div class="head">
-                <p id="greeting">home</p>
-            </div>
-
-            <!-- Clock Section -->
-            <p id="clock"></p>
-
-            <!-- Bookmarks Section -->
-            <div class="bookmarks">
-                <!-- Daily Bookmarks -->
-                <div class="category">
-                    <div class="links">
-                        <li class="title">daily</li>
-                        <li><a href="https://github.com/">GitHub</a></li>
-                        <li><a href="https://youtube.com/">YouTube</a></li>
-                        <li><a href="https://news.ycombinator.com">Hacker News</a></li>
-                        <li><a href="http://news.tuxmachines.org">Tux Machines</a></li>
-                    </div>
-                </div>
-
-                <!-- Reddit Bookmarks -->
-                <div class="category">
-                    <div class="links">
-                        <li class="title">reddit</li>
-                        <li><a href="https://old.reddit.com/r/linux">/r/linux</a></li>
-                        <li><a href="https://old.reddit.com/r/unixart">/r/unixart</a></li>
-                        <li><a href="https://old.reddit.com/r/unixporn">/r/unixporn</a></li>
-                    </div>
-                </div>
-
-                <!-- Utility Bookmarks -->
-                <div class="category">
-                    <div class="links">
-                        <li class="title">utils</li>
-                        <li><a href="https://cobalt.tools">Cobalt</a></li>
-                        <li><a href="https://www.vanish.so/">Vanish</a></li>
-                        <li><a href="https://send.vis.ee">Send</a></li>
-                    </div>
-                </div>
-
-                <!-- Practice Bookmarks -->
-                <div class="category">
-                    <div class="links">
-                        <li class="title">practice</li>
-                        <li><a href="https://www.hackerone.com/">HackerOne</a></li>
-                        <li><a href="https://leetcode.com/">LeetCode</a></li>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <div class="container">
+    <!-- Left section -->
+    <div class="left"> <!-- quick note, it still has the ganyu gif, just change mai.png to ganyu.gif -->
+      <img src="assets/mai.png" alt="Mai" class="gif" />
     </div>
 
-    <!-- Weather Widget -->
-    <div id="weather-widget">
-        <div id="weather-main">
-            <span id="weather-icon"></span> 
+    <!-- Right section -->
+    <div class="right">
+      <div class="greeting">
+        <p id="greeting">Good night, wooksi! 🏙️</p>
+        <p id="clock">It’s currently 1:34 AM.</p>
+      </div>
+
+      <div class="bookmarks">
+        <div class="category">
+          <h3>daily</h3>
+          <a href="https://github.com/">GitHub</a>
+          <a href="https://youtube.com/">YouTube</a>
+          <a href="https://tiktok.com/">TikTok</a>
+          <a href="https://yougame.biz/">Yougame</a>
+          <a href="http://unknowncheats.me/">Unknown Cheats</a>
+          
+        </div>
+
+        <div class="category">
+          <h3>reddit</h3>
+          <a href="https://old.reddit.com/r/osuampping">/r/osuampping</a>
+          <a href="https://old.reddit.com/r/osugame">/r/osugame</a>
+          <a href="https://old.reddit.com/r/BTMC">/r/BTMC</a>
+        </div>
+
+        <div class="category">
+          <h3>utils</h3>
+          <a href="https://cobalt.tools">Cobalt</a>
+          <a href="https://www.vanish.so/">Vanish</a>
+          <a href="https://send.vis.ee">Send</a>
+          <a href="https://chat.openai.com/">Chat GPT</a>
+        </div>
+
+        <div class="category">
+          <h3>osu gaming</h3>
+          <a href="https://osu.ppy.sh/">Osu! website</a>
+          <a href="https://ordr.issou.best/">Replay to mp4</a>
+          <a href="https://skins.osuck.net/">Osu skins</a>
+          <a href="https://osucollector.com/">Osu collector</a>
+          <a href="https://photos.google.com/share/AF1QipM-5gNgHPHcVQomyu8xFlHw25h4KoQptjBkGg6WV8wtJtdvhXP2eTYcSlJbNLXziQ?pli=1&key=N1FWWk81ZFpBdGVwajZIS3A0cHB0ZUxDZWpFT2Vn">Slider gallery</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weather -->
+  <div id="weather">
+    <div class="temp">
+      <span id="weather-icon"></span> 
             <div id="weather-temp">
                 <span id="current-temp"></span>
                 <span id="temp-toggle">
@@ -83,12 +70,14 @@
                 </span>
             </div>
         </div>
-        <p id="error-message"></p>
-    </div>
+  </div>
 
-    <!-- JS Sourcing -->
-    <script src="js/weather.js"></script>
-    <script src="js/greet.js"></script>
+  <!-- Easter Egg Button -->
+  <button id="easter-egg">🎵</button>
+  <audio id="egg-audio" src="assets/music.mp3"></audio>
+
+  <script src="js/greet.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/egg.js"></script>
 </body>
-
 </html>

@@ -1,78 +1,62 @@
-const apiKey = 'f5d875e5742320af550f4d2c9b3bf8ed'; // oopsies
-
-// DOM elements for weather data display
 const weatherIconElem = document.getElementById('weather-icon');
 const currentTempElem = document.getElementById('current-temp');
 const tempCelsiusElem = document.getElementById('temp-celsius');
 const tempFahrenheitElem = document.getElementById('temp-fahrenheit');
-const errorElem = document.getElementById('error-message');
 
-// Weather conditions and their corresponding emojis
-const weatherEmojis = {
-  "Clear": "☀️",
-  "Clouds": "☁️",
-  "Rain": "🌧️",
-  "Drizzle": "🌦️",
-  "Thunderstorm": "⚡",
-  "Snow": "❄️",
-  "Mist": "🌫️",
+const weatherCodeMap = {
+  0: "☀️",    //Clear sky
+  1: "🌤️",   //Mainly clear
+  2: "⛅",    //Partly cloudy
+  3: "☁️",    //Overcast
+  45: "🌫️",   //Fog
+  48: "🌫️",   //Depositing rime fog
+  51: "🌦️",   //Drizzle: Light
+  53: "🌦️",   //Drizzle: Moderate
+  55: "🌧️",   //Drizzle: Dense
+  61: "🌧️",   //Rain: Slight
+  63: "🌧️",   //Rain: Moderate
+  65: "🌧️",   //Rain: Heavy
+  71: "❄️",   //Snow: Slight
+  73: "❄️",   //Snow: Moderate
+  75: "❄️",   //Snow: Heavy
+  95: "⚡",    //Thunderstorm: Slight or moderate
+  99: "⚡❄️",  //Thunderstorm with heavy hail
 };
 
-// Global variable to hold the fetched weather data
-let weatherData = null;
+let currentUnit = 'C';
 
-// Fetch weather data from OpenWeather API
-async function fetchWeatherData() {
-  const city = "Bucharest";
-  const country = "RO"; 
-  const url = `https://api.openweathermap.org/data/2.5/weather?q=${city},${country}&units=metric&appid=${apiKey}`;
-
+//fetch weather for k*unas
+async function fetchWeather(unit = 'C') {
+  const tempUnit = unit === 'C' ? 'celsius' : 'fahrenheit';
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=54.8985&longitude=23.9036&current_weather=true&temperature_unit=${tempUnit}`;
+  
   try {
     const response = await fetch(url);
     const data = await response.json();
 
-    // Handle errors if the API response is not successful
-    if (data.cod !== 200) throw new Error(data.message || 'Failed to fetch weather data.');
+    const weather = data.current_weather;
+    const emoji = weatherCodeMap[weather.weathercode] || "🌈";
 
-    weatherData = data; // Store fetched data globally
-    updateWeatherUI(data); // Update UI with the fetched data
-  } catch (error) {
-    errorElem.textContent = `Error: ${error.message}`; // Display error message
+    currentTempElem.textContent = `${Math.round(weather.temperature)}`;
+    weatherIconElem.textContent = emoji;
+
+    tempCelsiusElem.classList.toggle('active', unit === 'C');
+    tempFahrenheitElem.classList.toggle('active', unit === 'F');
+
+    currentUnit = unit;
+  } catch (err) {
+    console.error('Weather fetch error:', err);
+    currentTempElem.textContent = 'N/A';
+    weatherIconElem.textContent = '⚠️';
   }
 }
 
-// Update UI with the fetched weather data
-function updateWeatherUI(data) {
-  const primaryWeather = data.weather[0];
-  const weatherCondition = primaryWeather.main;
-  const emoji = weatherEmojis[weatherCondition] || "🌈"; // Default emoji for unknown weather
+tempCelsiusElem.addEventListener('click', () => {
+  if (currentUnit !== 'C') fetchWeather('C');
+});
+tempFahrenheitElem.addEventListener('click', () => {
+  if (currentUnit !== 'F') fetchWeather('F');
+});
 
-  // Update DOM with weather info
-  weatherIconElem.textContent = emoji;
-  currentTempElem.textContent = `${Math.round(data.main.temp)}`;
-
-  // Ensure Celsius is active by default
-  tempCelsiusElem.classList.add('active');
-}
-
-// Toggle temperature units between Celsius and Fahrenheit
-function toggleTemperature(unit) {
-  if (!weatherData) return;
-
-  const temp = weatherData.main.temp;
-  let displayTemp = unit === 'F' ? (temp * 9 / 5) + 32 : temp; // Convert to Fahrenheit if needed
-
-  // Update the displayed temperature
-  currentTempElem.textContent = `${Math.round(displayTemp)}`;
-
-  // Toggle active class for temperature unit buttons
-  tempCelsiusElem.classList.toggle('active', unit === 'C');
-  tempFahrenheitElem.classList.toggle('active', unit === 'F');
-}
-
-// Event listeners for temperature unit buttons
-tempCelsiusElem.addEventListener('click', () => toggleTemperature('C'));
-tempFahrenheitElem.addEventListener('click', () => toggleTemperature('F'));
-
-// Fetch weather data when the DOM content is loaded
-document.addEventListener('DOMContentLoaded', fetchWeatherData);
+// Initial fetch
+document.addEventListener('DOMContentLoaded', () => fetchWeather('C'));
