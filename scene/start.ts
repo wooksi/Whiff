@@ -35,14 +35,15 @@ export function start(host: HTMLElement, figure?: Figure): () => void {
       return;
     }
     drawn = ts;
+    const on = host.getBoundingClientRect();
     if (dirty) {
-      r.resize(innerWidth, innerHeight);
+      r.resize(on.width, on.height);
       dirty = false;
     }
     if (first < 0) first = ts;
     const x = calm ? 1 : Math.min(1, (ts - first) / ARRIVE_MS);
     const m = x * x * (3 - 2 * x);
-    r.render(ts, collect(m, 0, DIM, innerWidth, innerHeight));
+    r.render(ts, collect(m, 0, DIM, on));
     root.style.setProperty('--a', reveal(m).toFixed(3)); // the text arrives with its glass
     root.classList.add('scene', 'glass');
     if (m >= 1) {
@@ -108,6 +109,8 @@ export function start(host: HTMLElement, figure?: Figure): () => void {
     wake();
   };
 
+  const sized = new ResizeObserver(onResize);
+
   (async () => {
     await document.fonts.load(`400 110px ${FONT}`).catch(() => null);
     if (stopped) return;
@@ -120,7 +123,7 @@ export function start(host: HTMLElement, figure?: Figure): () => void {
     watch(r.canvas);
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('resize', onResize);
-    window.addEventListener('scroll', nudged, { passive: true }); // the pieces scroll with the page; the canvas doesn't
+    sized.observe(host); // the page can grow without the window doing so
     setWaker(nudged);
     wake();
   })();
@@ -131,7 +134,7 @@ export function start(host: HTMLElement, figure?: Figure): () => void {
     window.clearTimeout(giveUp);
     document.removeEventListener('visibilitychange', onVisibility);
     window.removeEventListener('resize', onResize);
-    window.removeEventListener('scroll', nudged);
+    sized.disconnect();
     setWaker(null);
     r?.destroy();
     r = null;

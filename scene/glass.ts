@@ -57,17 +57,25 @@ export function addPiece(p: Piece): () => void {
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
-/** This frame's glass: m = how far the intro is, hk = how much Home is open, shade2 = the inner pages' dim layer. */
-export function collect(m: number, hk: number, shade2: number, vw: number, vh: number): GlassFrame {
+/** whiff: where an element is on the canvas, wherever the browser has put the canvas. */
+export function within(el: HTMLElement, on: DOMRect): DOMRect {
+  const r = el.getBoundingClientRect();
+  return new DOMRect(r.left - on.left, r.top - on.top, r.width, r.height);
+}
+
+/** This frame's glass: m = how far the intro is, hk = how much Home is open, shade2 = the inner pages' dim layer, on = the
+ * canvas's own box: every piece is measured from its corner. */
+export function collect(m: number, hk: number, shade2: number, on: DOMRect): GlassFrame {
+  const vw = on.width, vh = on.height;
   const out: GlassFrame = { m, hk, narrow: vw < 900 ? 1 : 0, shade2, light: [-0.3 * vw, -0.6 * vh, GK.base, GK.back], lstr: GK.lstr, pieces: [] };
   for (const P of pieces) {
     const a = clamp(P.alpha(m), 0, 1);
     if (a < 0.004 || !P.el.isConnected) continue;
-    const r = P.el.getBoundingClientRect();
+    const r = within(P.el, on);
     if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) continue;
     // a lens shows only once something has placed it (its own opacity is set then)
     const lo = P.lens?.style.opacity;
-    const l = P.lens && lo !== '0' && lo !== '' ? P.lens.getBoundingClientRect() : null;
+    const l = P.lens && lo !== '0' && lo !== '' ? within(P.lens, on) : null;
     out.pieces.push({
       box: [r.left, r.top, r.right, r.bottom],
       rect: [r.left, r.top, r.width, r.height],

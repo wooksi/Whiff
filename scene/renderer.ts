@@ -6,7 +6,7 @@
 // pieces of glass over it, each in its own scissor box.
 import { Mesh, Program, Renderer as OglRenderer, RenderTarget, Texture, Triangle } from 'ogl';
 import { FIELD, GLASS, MARK, PASS } from './shaders';
-import type { GlassFrame } from './glass';
+import { within, type GlassFrame } from './glass';
 
 /** whiff: who stands in the wave. The element says where; the dance is one row of frames. */
 export interface Figure { el: HTMLElement; still: HTMLImageElement; dance: HTMLImageElement; frames: number; frameMs: number; dancing(): boolean }
@@ -187,7 +187,7 @@ export function createRenderer(host: HTMLElement, opts: { calm: boolean; font: s
       fieldU.uFigure.value = [0, 0, 0, 1];
       if (fig && pic?.complete && pic.naturalWidth) {
         // as large as its element allows, standing on its bottom edge
-        const b = fig.el.getBoundingClientRect(), frames = party ? fig.frames : 1;
+        const b = within(fig.el, host.getBoundingClientRect()), frames = party ? fig.frames : 1;
         const ratio = pic.naturalWidth / frames / pic.naturalHeight, w = Math.min(b.width, b.height * ratio), h = w / ratio;
         fieldU.uFigure.value = [b.left + (b.width - w) / 2, b.bottom - h, w, h];
         glow += ((fig.el.matches(':hover, :focus-visible') ? 0.3 : 0) - glow) * 0.2;

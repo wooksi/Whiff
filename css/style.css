@@ -23,6 +23,7 @@ button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--steel); outline-offset: 4px; border-radius: 6px; }
 
 body {
+  position: relative;
   display: grid;
   place-items: center;
   min-height: 100dvh;
@@ -33,7 +34,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.bg { position: fixed; inset: 0; pointer-events: none; }
+/* as long as the page, not pinned to the screen: phones move pinned things on their own (keyboard, zoom) and the glass would slip off */
+.bg { position: absolute; inset: 0; pointer-events: none; }
 .bg canvas { display: block; width: 100%; height: 100%; }
 
 main { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 1040px; padding: 64px 24px; }
@@ -95,6 +97,9 @@ nav a:focus-visible { outline-offset: -2px; border-radius: 8px; }
 @media (max-width: 640px) {
   nav { grid-template-columns: repeat(2, auto); }
   .item { padding: 0 10px; }
+}
+@media (pointer: coarse) {
+  input { font-size: 16px; } /* iphones zoom in on anything smaller */
 }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition: none !important; animation: none !important; }
