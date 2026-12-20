@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "bun build scene/index.ts --outfile js/scene.js --minify" },
+  "dependencies": { "ogl": "1.0.11" }
+}

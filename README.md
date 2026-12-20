@@ -4,7 +4,7 @@ A minimal yet elegant and hackable start page for your browser, designed on a wh
 
 ## preview
 
-![Preview](https://i.imgur.com/bbqAFPb.png)
+![Preview](assets/preview.png)
 
 [Live Preview](https://www.youtube.com/watch?v=d1YBv2mWll0)
 
@@ -14,17 +14,25 @@ A minimal yet elegant and hackable start page for your browser, designed on a wh
 - Not cluttered (wowowowowow).
 - Uses the paradise theme (somewhat?).
 - Customizable greeter.
-- China club bangers if you press the button in the corner.
-- Weather for whatever location you specify in `weather.js`. Comes with a Celsius / Fahrenheit toggle.
+- Search with Google, YouTube, GitHub or osu!.
+- China club bangers if you click Mai.
+- Weather for whatever location you specify in `js/page.js`. Click the temperature to switch between Celsius and Fahrenheit.
 
 ## setup
 
-- Grab your city’s latitude & longitude and put them in the Open-Meteo URL in weather.js
-- Change your name for the greeter in `greet.js`.
-- Done.
+- Your name, bookmarks and search engines are in `index.html`.
+- Put your city's latitude & longitude at the top of `js/page.js`.
+- Done. No build step, it's just files.
+
+Only if you change the background in `scene/`: `bun install && bun run build` makes `js/scene.js` again.
 
 ## well, whats changed from whimsy?
 
+- Design, glass and background are from [whimsy](https://github.com/asteriau/whimsy) (december 2026), without Next.js
+- Mai sits on the search bar
 - It uses Open-Meteo API so no keys are needed
-- Edited design
+- Google Sans Flex and JetBrains Mono, to match my desktop
+- The background draws about 30 times a second, so it doesn't eat the gpu next to a game
 - Music.
+
+The old look is in the `old-whiff` branch.

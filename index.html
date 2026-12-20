@@ -1,83 +1,83 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>whiff</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <meta name="theme-color" content="#8da3b9">
+  <meta property="og:title" content="whiff">
+  <meta property="og:image" content="https://wooksi.github.io/Whiff/assets/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon.png">
+  <!-- the page waits for its background so both arrive together, but never longer than 1.5 s -->
+  <script>(function(){var c=document.documentElement.classList;c.add("js");setTimeout(function(){if(!c.contains("scene"))c.add("shown")},1500)})()</script>
+  <link rel="preload" href="fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/page.js"></script>
 </head>
-
 <body>
-  <div class="container">
-    <!-- Left section -->
-    <div class="left"> <!-- quick note, it still has the ganyu gif, just change mai.png to ganyu.gif -->
-      <img src="assets/mai.png" alt="Mai" class="gif" />
-    </div>
+  <div class="bg" aria-hidden="true"></div>
 
-    <!-- Right section -->
-    <div class="right">
-      <div class="greeting">
-        <p id="greeting">Good night, wooksi! 🏙️</p>
-        <p id="clock">It’s currently 1:34 AM.</p>
-      </div>
+  <main>
+    <header>
+      <!-- your name -->
+      <h1><span id="hello">Hello</span>, <span class="name">wooksi</span>!</h1>
+      <p class="now"><time id="time"></time><span id="weather" hidden> <button id="temp" type="button"></button> <span id="sky"></span></span></p>
+    </header>
 
-      <div class="bookmarks">
-        <div class="category">
-          <h3>daily</h3>
-          <a href="https://github.com/">GitHub</a>
-          <a href="https://youtube.com/">YouTube</a>
-          <a href="https://tiktok.com/">TikTok</a>
-          <a href="https://yougame.biz/">Yougame</a>
-          <a href="http://unknowncheats.me/">Unknown Cheats</a>
-          
-        </div>
-
-        <div class="category">
-          <h3>reddit</h3>
-          <a href="https://old.reddit.com/r/osuampping">/r/osuampping</a>
-          <a href="https://old.reddit.com/r/osugame">/r/osugame</a>
-          <a href="https://old.reddit.com/r/BTMC">/r/BTMC</a>
-        </div>
-
-        <div class="category">
-          <h3>utils</h3>
-          <a href="https://cobalt.tools">Cobalt</a>
-          <a href="https://www.vanish.so/">Vanish</a>
-          <a href="https://send.vis.ee">Send</a>
-          <a href="https://chat.openai.com/">Chat GPT</a>
-        </div>
-
-        <div class="category">
-          <h3>osu gaming</h3>
-          <a href="https://osu.ppy.sh/">Osu! website</a>
-          <a href="https://ordr.issou.best/">Replay to mp4</a>
-          <a href="https://skins.osuck.net/">Osu skins</a>
-          <a href="https://osucollector.com/">Osu collector</a>
-          <a href="https://photos.google.com/share/AF1QipM-5gNgHPHcVQomyu8xFlHw25h4KoQptjBkGg6WV8wtJtdvhXP2eTYcSlJbNLXziQ?pli=1&key=N1FWWk81ZFpBdGVwajZIS3A0cHB0ZUxDZWpFT2Vn">Slider gallery</a>
+    <form role="search" action="https://www.google.com/search" target="_blank">
+      <div class="seat">
+        <!-- click her. the ganyu gif is still in assets too, just change mai.webp to ganyu.gif -->
+        <button id="mai" type="button" aria-label="Play music" aria-pressed="false"><img src="assets/mai.webp" alt="" data-party="assets/march.gif"></button>
+        <div class="pill field">
+          <input type="text" name="q" autofocus autocomplete="off" spellcheck="false" aria-label="Search with Google" placeholder="Search the void…">
         </div>
       </div>
-    </div>
-  </div>
+      <!-- search engines: add or change them here -->
+      <div class="pill shelf" role="group" aria-label="Search engine">
+        <span class="mark" aria-hidden="true"></span>
+        <button type="button" class="item" aria-pressed="true" data-url="https://www.google.com/search?q=">Google</button>
+        <button type="button" class="item" aria-pressed="false" data-url="https://www.youtube.com/results?search_query=">YouTube</button>
+        <button type="button" class="item" aria-pressed="false" data-url="https://github.com/search?q=">GitHub</button>
+        <button type="button" class="item" aria-pressed="false" data-url="https://osu.ppy.sh/beatmapsets?q=">osu!</button>
+      </div>
+    </form>
 
-  <!-- Weather -->
-  <div id="weather">
-    <div class="temp">
-      <span id="weather-icon"></span> 
-            <div id="weather-temp">
-                <span id="current-temp"></span>
-                <span id="temp-toggle">
-                    <span id="temp-celsius">°C</span> | <span id="temp-fahrenheit">°F</span>
-                </span>
-            </div>
-        </div>
-  </div>
+    <!-- bookmarks -->
+    <nav aria-label="Bookmarks">
+      <section>
+        <h2>Daily</h2>
+        <a href="https://github.com/">GitHub</a>
+        <a href="https://youtube.com/">YouTube</a>
+        <a href="https://tiktok.com/">TikTok</a>
+        <a href="https://yougame.biz/">Yougame</a>
+        <a href="http://unknowncheats.me/">UnknownCheats</a>
+      </section>
+      <section>
+        <h2>Reddit</h2>
+        <a href="https://old.reddit.com/r/osuamapping">/r/osuamapping</a>
+        <a href="https://old.reddit.com/r/osugame">/r/osugame</a>
+        <a href="https://old.reddit.com/r/BTMC">/r/BTMC</a>
+      </section>
+      <section>
+        <h2>Utils</h2>
+        <a href="https://cobalt.tools">Cobalt</a>
+        <a href="https://www.vanish.so/">Vanish</a>
+        <a href="https://send.vis.ee">Send</a>
+        <a href="https://chat.openai.com/">ChatGPT</a>
+      </section>
+      <section>
+        <h2>osu!</h2>
+        <a href="https://osu.ppy.sh/">osu! website</a>
+        <a href="https://ordr.issou.best/">Replay to mp4</a>
+        <a href="https://skins.osuck.net/">osu! skins</a>
+        <a href="https://osucollector.com/">osu!collector</a>
+        <a href="https://photos.google.com/share/AF1QipM-5gNgHPHcVQomyu8xFlHw25h4KoQptjBkGg6WV8wtJtdvhXP2eTYcSlJbNLXziQ?pli=1&amp;key=N1FWWk81ZFpBdGVwajZIS3A0cHB0ZUxDZWpFT2Vn">Slider gallery</a>
+      </section>
+    </nav>
+  </main>
 
-  <!-- Easter Egg Button -->
-  <button id="easter-egg">🎵</button>
-  <audio id="egg-audio" src="assets/music.mp3"></audio>
-
-  <script src="js/greet.js"></script>
-  <script src="js/weather.js"></script>
-  <script src="js/egg.js"></script>
+  <audio id="song" src="assets/music.mp3" preload="none"></audio>
 </body>
 </html>
