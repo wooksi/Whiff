@@ -8,6 +8,9 @@ import { Mesh, Program, Renderer as OglRenderer, RenderTarget, Texture, Triangle
 import { FIELD, GLASS, MARK, PASS } from './shaders';
 import type { GlassFrame } from './glass';
 
+/** whiff: who stands in the wave. The element says where; the dance is one row of frames. */
+export interface Figure { el: HTMLElement; still: HTMLImageElement; dance: HTMLImageElement; frames: number; frameMs: number; dancing(): boolean }
+
 export interface Renderer {
   canvas: HTMLCanvasElement;
   resize(w: number, h: number): void;
@@ -29,6 +32,7 @@ const ATLAS_TILE = 128;
 const hex = (h: number) => [(h >> 16) & 255, (h >> 8) & 255, h & 255].map((c) => c / 255);
 const COLOR = hex(0x8da3b9); // marks
 const BACK = [...hex(0x151515), 1]; // ground
+const FIGURE_SPACING = 5; // the figure's marks, px apart
 const WAVE_UNIT = 520;
 const PIXEL_BUDGET = 4.5e6;
 const clamp = (v: number, a: number, b: number) => Math.min(Math.max(v, a), b);
@@ -57,7 +61,7 @@ function buildAtlas(font: string) {
 
 /** font: the glyphs' CSS font family, already loaded. canvas: the one to draw on again once its context is restored (by
  * default a new one, put in host). */
-export function createRenderer(host: HTMLElement, opts: { calm: boolean; font: string }, canvas?: HTMLCanvasElement): Renderer | null {
+export function createRenderer(host: HTMLElement, opts: { calm: boolean; font: string; figure?: Figure }, canvas?: HTMLCanvasElement): Renderer | null {
   let renderer: OglRenderer;
   try {
     renderer = new OglRenderer({ canvas, alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
@@ -88,7 +92,13 @@ export function createRenderer(host: HTMLElement, opts: { calm: boolean; font: s
   }
   const atlasTexture = new Texture(ogl, { image: atlas.canvas, generateMipmaps: true, minFilter: gl.LINEAR_MIPMAP_LINEAR, magFilter: gl.LINEAR, flipY: false });
 
+  const pictureOf = () => new Texture(ogl, { generateMipmaps: true, minFilter: gl.LINEAR_MIPMAP_LINEAR, magFilter: gl.LINEAR, flipY: false, premultiplyAlpha: false });
+  const fig = opts.figure;
+  const still = pictureOf(), dance = pictureOf();
+  let glow = 0;
+
   const fieldU = {
+    tFigure: { value: still }, uFigure: { value: [0, 0, 0, 1] }, uFrame: { value: [0, 1, 0] }, uOnly: { value: 0 },
     uSize: { value: [1, 1] }, uDpr: { value: 1 }, uOrigin: { value: [0, 0] }, uPitch: { value: [1, 1] }, uTime: { value: 0 },
     uUnit: { value: WAVE_UNIT }, uHeading: { value: [1, 0] }, uAmp: { value: 1 }, uDepth: { value: 0.5 }, uLight: { value: [0, 0, 1] },
     uShine: { value: 0.8 }, uContrast: { value: 1 }, uOpacity: { value: 1 }, uFadeSize: { value: 0.5 },
@@ -102,12 +112,20 @@ export function createRenderer(host: HTMLElement, opts: { calm: boolean; font: s
   };
   const markMesh = new Mesh(ogl, { geometry, program: new Program(ogl, { vertex: PASS, fragment: MARK, uniforms: markU, depthTest: false, depthWrite: false }) });
 
+  // the figure's marks, over the wave's
+  let figureTarget = fieldTargetFor(1, 1);
+  const overU = { ...markU, tField: { value: figureTarget.texture }, uOrigin: { value: [0, 0] }, uPitch: { value: [1, 1] }, uGrid: { value: [1, 1] }, uBackground: { value: [0, 0, 0, 0] } };
+  const overProgram = new Program(ogl, { vertex: PASS, fragment: MARK, uniforms: overU, transparent: true, depthTest: false, depthWrite: false });
+  overProgram.setBlendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const overMesh = new Mesh(ogl, { geometry, program: overProgram });
+
   const glassU = {
     uTex: { value: sceneTarget.texture }, uEnvLod: { value: 4 }, uMode: { value: 0 },
     uView: { value: [1, 1] }, uBg: { value: [0, 0, 1, 1] }, uPx: { value: [1, 1, 1] },
     uRect: { value: [0, 0, 1, 1] }, uLens: { value: [0, 0, 0, 1] }, uR: { value: [1, 1, 1, 1] },
     uA: { value: [14, 10, 38, 2.1] }, uB: { value: [0.88, 1, 0.03, 0] }, uC: { value: [0, 0, 0, 0] },
     uV: { value: [0, 0, 0.88, 0.85] }, uL: { value: [0, 0, 0.14, 0.36] },
+    tFigure: fieldU.tFigure, uFigure: fieldU.uFigure, uFrame: fieldU.uFrame,
   };
   const glassProgram = new Program(ogl, { vertex: PASS, fragment: GLASS, uniforms: glassU, transparent: true, depthTest: false, depthWrite: false });
   glassProgram.setBlendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -164,6 +182,24 @@ export function createRenderer(host: HTMLElement, opts: { calm: boolean; font: s
       fieldU.uContrast.value = clamp(S.contrast, 0.3, 3);
       fieldU.uOpacity.value = clamp(S.opacity, 0, 1);
       fieldU.uFadeSize.value = clamp(S.fadeSize, 0.05, 1);
+      const party = !!fig?.dancing();
+      const pic = fig && (party ? fig.dance : fig.still);
+      fieldU.uFigure.value = [0, 0, 0, 1];
+      if (fig && pic?.complete && pic.naturalWidth) {
+        // as large as its element allows, standing on its bottom edge
+        const b = fig.el.getBoundingClientRect(), frames = party ? fig.frames : 1;
+        const ratio = pic.naturalWidth / frames / pic.naturalHeight, w = Math.min(b.width, b.height * ratio), h = w / ratio;
+        fieldU.uFigure.value = [b.left + (b.width - w) / 2, b.bottom - h, w, h];
+        glow += ((fig.el.matches(':hover, :focus-visible') ? 0.3 : 0) - glow) * 0.2;
+        const frame = party ? Math.floor(performance.now() / fig.frameMs) % frames : 0;
+        fieldU.uFrame.value = [frame / frames, 1 / frames, glow];
+        const tex = party ? dance : still;
+        tex.image = pic; // only once it's there: what is sent empty stays empty
+        fieldU.tFigure.value = tex;
+      }
+      const hue = (performance.now() / 9000) % 1;
+      markU.uColor.value = overU.uColor.value = party ? [0, 1 / 3, 2 / 3].map((o) => 0.62 + 0.3 * Math.cos(2 * Math.PI * (hue - o))) : COLOR;
+      markU.uAccent.value = overU.uAccent.value = markU.uColor.value.map((c) => c + (1 - c) * (party ? 0.25 : 0.55));
       renderer.render({ scene: fieldMesh, target: fieldTarget });
 
       markU.uOrigin.value = origin;
@@ -176,6 +212,23 @@ export function createRenderer(host: HTMLElement, opts: { calm: boolean; font: s
         glassU.uTex.value = sceneTarget.texture;
       }
       renderer.render({ scene: markMesh, target: sceneTarget });
+      if (fieldU.uFigure.value[2] > 0) {
+        const p = Math.max(4, Math.round(FIGURE_SPACING * dpr));
+        const c = Math.ceil(canvasW / p) + 1, l = Math.ceil(canvasH / p) + 1;
+        if (figureTarget.width !== c || figureTarget.height !== l) {
+          dispose(figureTarget);
+          figureTarget = fieldTargetFor(c, l);
+          overU.tField.value = figureTarget.texture;
+        }
+        fieldU.uOnly.value = 1;
+        fieldU.uOrigin.value = overU.uOrigin.value = [0, 0];
+        fieldU.uPitch.value = overU.uPitch.value = [p, p];
+        overU.uGrid.value = [c, l];
+        overU.uMarkSize.value = 1;
+        renderer.render({ scene: fieldMesh, target: figureTarget });
+        fieldU.uOnly.value = 0;
+        renderer.render({ scene: overMesh, target: sceneTarget, clear: false });
+      }
       // the small soft copies the glass's edge mirrors: made on the graphics card, from the picture that is already there
       gl.activeTexture(gl.TEXTURE0 + 6);
       gl.bindTexture(gl.TEXTURE_2D, sceneTarget.texture.texture);
@@ -211,8 +264,9 @@ export function createRenderer(host: HTMLElement, opts: { calm: boolean; font: s
     },
     destroy() {
       dispose(fieldTarget);
+      dispose(figureTarget);
       dispose(sceneTarget);
-      gl.deleteTexture(atlasTexture.texture);
+      for (const t of [atlasTexture, still, dance]) gl.deleteTexture(t.texture);
       gl.getExtension('WEBGL_lose_context')?.loseContext();
       el.remove();
     },

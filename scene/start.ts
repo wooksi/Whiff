@@ -2,7 +2,7 @@
 // scene.ts). One requestAnimationFrame loop, running while the pattern moves, the glass arrives or a piece was nudged, and
 // stopped while the tab is hidden.
 import { collect, reveal, setWaker } from './glass';
-import { createRenderer, type Renderer } from './renderer';
+import { createRenderer, type Figure, type Renderer } from './renderer';
 
 const FONT = '"JetBrains Mono", ui-monospace, monospace';
 /** the page's even dim over the pattern: the site's inner pages use .88, but the glyphs are finer than its plus marks */
@@ -12,7 +12,7 @@ const ARRIVE_MS = 700;
 /** whiff: the wave on its own is slow, so it's drawn about 30 times a second; a start page stays open beside games */
 const CALM_MS = 30;
 
-export function start(host: HTMLElement): () => void {
+export function start(host: HTMLElement, figure?: Figure): () => void {
   const root = document.documentElement;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let r: Renderer | null = null;
@@ -83,7 +83,7 @@ export function start(host: HTMLElement): () => void {
     canvas.addEventListener('webglcontextrestored', () => {
       if (gaveUp || stopped) return;
       const time = r?.time ?? 0;
-      r = createRenderer(host, { calm, font: FONT }, canvas);
+      r = createRenderer(host, { calm, font: FONT, figure }, canvas);
       if (!r) return plain();
       r.time = time;
       lost = false;
@@ -112,7 +112,7 @@ export function start(host: HTMLElement): () => void {
     await document.fonts.load(`400 110px ${FONT}`).catch(() => null);
     if (stopped) return;
     try {
-      r = createRenderer(host, { calm, font: FONT });
+      r = createRenderer(host, { calm, font: FONT, figure });
     } catch {
       r = null;
     }

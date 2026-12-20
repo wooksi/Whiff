@@ -23,6 +23,11 @@ uniform float uShine;
 uniform float uContrast;
 uniform float uOpacity;
 uniform float uFadeSize;
+// whiff: a figure standing in the wave, drawn with the same marks (red: its tone times its mask, green: its mask)
+uniform sampler2D tFigure;
+uniform vec4 uFigure;   // left, top, width, height, CSS px in the window; width 0 = none
+uniform vec3 uFrame;    // its frame in the picture: left, width (0..1); how much it glows
+uniform float uOnly;    // 0 = the wave, with the figure left out; 1 = the figure alone, on its own finer grid
 out vec4 fragColor;
 
 uvec3 scramble(uvec3 v) {
@@ -99,6 +104,19 @@ void main() {
 
   float alpha = uOpacity * fade * (0.22 + 0.78 * level);
   float lift = clamp(h * uDepth * 0.42, -0.48, 0.48);
+
+  if (uFigure.z > 0.0) {
+    vec2 f = (vec2(css.x, uSize.y - css.y) - uFigure.xy) / uFigure.zw;
+    vec2 t = texture(tFigure, vec2(uFrame.x + clamp(f.x, 0.0, 1.0) * uFrame.y, clamp(f.y, 0.0, 1.0)), -0.5).rg;
+    float on = smoothstep(0.4, 0.6, t.g) * step(0.0, min(min(f.x, f.y), min(1.0 - f.x, 1.0 - f.y)));
+    float shape = clamp(t.r / max(t.g, 0.01), 0.0, 1.0);
+    if (uOnly > 0.5) {
+      level = clamp(shape + h * 0.06, 0.0, 0.999);
+      alpha = on * (0.22 + 0.78 * shape);
+      emphasis = clamp(0.1 + 0.75 * shape + spec + uFrame.z, 0.0, 1.0);
+      lift *= 0.3;
+    } else alpha *= 1.0 - on;
+  }
   fragColor = vec4(level, alpha, emphasis, lift + 0.5);
 }
 `;
@@ -166,6 +184,7 @@ uniform vec4 uA;                // bevel, lens bevel, thickness, edge shape
 uniform vec4 uB;                // lens zoom, veil kept, dispersion, smoke
 uniform vec4 uC;                // tint, lens tint, rim, the lens's rim as a part of it
 uniform vec4 uV;                // the page's dim layer: 1 at Home .. 0 elsewhere, 1 in a narrow window, the other pages' shade, lens strength
+uniform sampler2D tFigure; uniform vec4 uFigure; uniform vec3 uFrame;   // whiff: the figure in the wave, as the field pass has it
 uniform vec4 uL;                // the light: x, y in the window; the rim facing neither way; the rim facing away
 out vec4 outColor;
 
@@ -179,18 +198,25 @@ float sdBox(vec2 p, vec2 c, vec2 hf, float r) {
 float sdP(vec2 p) { return sdBox(p, uRect.xy + uRect.zw * 0.5, uRect.zw * 0.5, uR.x); }
 float sdL(vec2 p) { return sdBox(p, uLens.xy + uLens.zw * 0.5, uLens.zw * 0.5, uR.y); }
 // the page's dim layer at window x (the .veil rules in the CSS): Home's side-to-side shade, the other pages' even one
-vec3 veil(vec3 c, float x) {
+// whiff: how much of the page's dim layer is left over the figure
+float bare(vec2 q) {
+  if (uFigure.z <= 0.0) return 1.0;
+  vec2 f = (q - uFigure.xy) / uFigure.zw;
+  if (min(min(f.x, f.y), min(1.0 - f.x, 1.0 - f.y)) < 0.0) return 1.0;
+  return 1.0 - 0.72 * smoothstep(0.3, 0.6, textureLod(tFigure, vec2(uFrame.x + f.x * uFrame.y, f.y), 0.0).g);
+}
+vec3 veil(vec3 c, float x, float shade) {
   float X = clamp(x / uView.x, 0.0, 1.0);
   float a1 = X < 0.34 ? mix(0.80, 0.74, X / 0.34) : mix(0.74, 0.0, clamp((X - 0.34) / 0.28, 0.0, 1.0));
   a1 = mix(a1, 0.6, uV.y) * uV.x;
   c = mix(c, PAGE, a1 * uB.y * uR.w);
-  return mix(c, PAGE, uV.z * uB.y * uR.w);
+  return mix(c, PAGE, uV.z * shade * uB.y * uR.w);
 }
 vec3 look(vec2 q) {
   vec2 uv = clamp((q - uBg.xy) / uBg.zw, 0.0, 1.0);
   vec4 t = textureLod(uTex, vec2(uv.x, 1.0 - uv.y), 0.0);
   vec3 c = mix(PAGE, t.rgb + PAGE * (1.0 - t.a), uR.w);   // the background fades in with the intro
-  return veil(c, q.x);
+  return veil(c, q.x, bare(q));
 }
 // how steeply the surface falls, 'inside' px in from the rim of an edge b wide: 0 on the flat top, steeper and steeper to the rim
 float slope(float inside, float b, float n) {
@@ -243,7 +269,7 @@ vec4 shade(vec2 p) {
   vec2 away = p + dir * (60.0 + 90.0 * S);
   vec2 auv = clamp(away / uView, 0.0, 1.0);
   vec4 et = textureLod(uTex, vec2(auv.x, 1.0 - auv.y), uEnvLod);
-  vec3 env = veil(mix(PAGE, et.rgb + PAGE * (1.0 - et.a), uR.w), away.x);
+  vec3 env = veil(mix(PAGE, et.rgb + PAGE * (1.0 - et.a), uR.w), away.x, 1.0);
   col += max(env - PAGE, 0.0) * fres * 1.5 * step(0.02, S);
 
   // the rim

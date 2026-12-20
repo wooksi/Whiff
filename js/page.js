@@ -78,13 +78,16 @@ document.fonts.ready.then(placeMark);
 requestAnimationFrame(() => (mark.dataset.live = ''));
 
 // ---- china club bangers
-const mai = $('#mai'), face = $('#mai img'), song = $('#song'), still = face.getAttribute('src');
+// mai stands in the background, made of its characters; she dances while the music plays
+const mai = $('#mai'), song = $('#song');
+const party = () => !song.paused && !song.ended;
+const picture = (src) => Object.assign(new Image(), { src, onload: () => nudge() });
+const figure = { el: mai, still: picture('assets/mai-glyphs.webp'), dance: picture('assets/march-glyphs.webp'), frames: 10, frameMs: 100, dancing: party };
 mai.onclick = () => (song.paused ? song.play().catch(() => {}) : song.pause());
 song.onplay = song.onpause = song.onended = () => {
-  const party = !song.paused && !song.ended;
-  face.src = party ? face.dataset.party : still;
-  mai.ariaPressed = String(party);
-  root.classList.toggle('party', party);
+  mai.ariaPressed = String(party());
+  root.classList.toggle('party', party());
+  nudge();
 };
 
 // ---- the background and the glass, once the page itself is there
@@ -93,6 +96,6 @@ import('./scene.js')
     nudge = wake;
     addPiece({ el: $('.field'), rad: 999, z: 0, alpha: reveal });
     addPiece({ el: shelf, lens: mark, rad: 999, z: 1, alpha: reveal });
-    start($('.bg'));
+    start($('.bg'), figure);
   })
   .catch(() => root.classList.add('noglass', 'shown'));

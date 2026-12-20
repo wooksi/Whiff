@@ -27,12 +27,8 @@
     </header>
 
     <form role="search" action="https://www.google.com/search" target="_blank">
-      <div class="seat">
-        <!-- click her. the ganyu gif is still in assets too, just change mai.webp to ganyu.gif -->
-        <button id="mai" type="button" aria-label="Play music" aria-pressed="false"><img src="assets/mai.webp" alt="" data-party="assets/march.gif"></button>
-        <div class="pill field">
-          <input type="text" name="q" autofocus autocomplete="off" spellcheck="false" aria-label="Search with Google" placeholder="Search the void…">
-        </div>
+      <div class="pill field">
+        <input type="text" name="q" autofocus autocomplete="off" spellcheck="false" aria-label="Search with Google" placeholder="Search the void…">
       </div>
       <!-- search engines: add or change them here -->
       <div class="pill shelf" role="group" aria-label="Search engine">
@@ -76,6 +72,9 @@
         <a href="https://photos.google.com/share/AF1QipM-5gNgHPHcVQomyu8xFlHw25h4KoQptjBkGg6WV8wtJtdvhXP2eTYcSlJbNLXziQ?pli=1&amp;key=N1FWWk81ZFpBdGVwajZIS3A0cHB0ZUxDZWpFT2Vn">Slider gallery</a>
       </section>
     </nav>
+
+    <!-- mai: the background draws her here. the picture is only for browsers that can't. click her -->
+    <button id="mai" type="button" aria-label="Play music" aria-pressed="false"><img src="assets/mai.webp" alt=""></button>
   </main>
 
   <audio id="song" src="assets/music.mp3" preload="none"></audio>

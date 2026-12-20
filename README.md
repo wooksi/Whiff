@@ -24,12 +24,12 @@ A minimal yet elegant and hackable start page for your browser, designed on a wh
 - Put your city's latitude & longitude at the top of `js/page.js`.
 - Done. No build step, it's just files.
 
-Only if you change the background in `scene/`: `bun install && bun run build` makes `js/scene.js` again.
+Only if you change the background in `scene/`: `bun install && bun run build` makes `js/scene.js` again. `scene/figures.py` makes the two pictures she's drawn from.
 
 ## well, whats changed from whimsy?
 
 - Design, glass and background are from [whimsy](https://github.com/asteriau/whimsy) (december 2026), without Next.js
-- Mai sits on the search bar
+- Mai stands in the background, drawn out of its own characters
 - It uses Open-Meteo API so no keys are needed
 - Google Sans Flex and JetBrains Mono, to match my desktop
 - The background draws about 30 times a second, so it doesn't eat the gpu next to a game
